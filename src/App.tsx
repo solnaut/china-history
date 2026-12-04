@@ -9,6 +9,7 @@ import { HistorianChatDrawer } from './components/chat/HistorianChatDrawer'
 import { eraPalette, type JourneyStop } from './components/common/Exhibition'
 import { journeyModernName } from './components/figures/JourneyMapView'
 import { HeaderBar, type Mode } from './components/HeaderBar'
+import { AppUpdater } from './components/AppUpdater'
 import { SearchModal } from './components/SearchModal'
 import { eraById, eras } from './data/eras'
 import { eventById, events } from './data/events'
@@ -204,7 +205,7 @@ export function App() {
       mode==='五线全景'?<PanoramicMatrixView key={entryVersion} {...atlasLinks} diagramId={entry?.diagramId}/>:
       mode==='烟火人间'?<DailyLifeGallery onEra={goEra} onEvent={goEvent}/>:
       <PlayTheaterGallery key={entryVersion} {...atlasLinks} scenarioId={entry?.scenarioId} seals={entry?.seals} collected={collected}/>}
-    <footer className="museum-footer"><span>山河纪 · 中国通史交互长卷</span><span>本地舆图 · 地名及疆域按展陈尺度绘制</span></footer>
+    <footer className="museum-footer"><span>山河纪 · 中国通史交互长卷</span><span>本地舆图 · 地名及疆域按展陈尺度绘制</span><AppUpdater dialogOpen={!!dialog}/></footer>
     {dialog==='search'&&<SearchModal close={()=>setDialog(undefined)} select={selectResult}/>}
     {dialog==='chat'&&<HistorianChatDrawer speakerId={speaker} eraId={eraId} close={()=>setDialog(undefined)}
       onEvent={id=>{setDialog(undefined);goEvent(id)}}/>}

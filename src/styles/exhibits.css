@@ -165,6 +165,29 @@
   height:100dvh;max-height:none;border-block:0;
 }
 .historian-drawer[open] {display:flex;flex-direction:column}
+.museum-footer:has(.app-update-entry) {flex-wrap:wrap;align-items:center}
+.app-update-entry {display:inline-flex;align-items:center;flex-wrap:wrap;gap:7px}
+.app-update-entry button {border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--ink);background:var(--surface)}
+.app-update-entry button:disabled {opacity:.65}
+.app-update-dialog {max-width:460px}
+.app-update-body {padding:0 18px 18px}
+.app-update-version {font-size:15px;margin-block:4px 10px}
+.app-update-version strong {color:var(--era-ink,var(--ink))}
+.app-update-notes {white-space:pre-wrap;overflow-wrap:anywhere;max-height:30dvh;overflow:auto;line-height:1.65}
+.app-update-body progress {width:100%;accent-color:var(--era-ink,var(--ink))}
+.app-update-body .app-update-primary {background:#8b332b;color:#fff4e7;border-color:#8b332b}
+.app-update-alternates {margin-top:10px}
+
+[data-native-android] .museum {
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+[data-native-android] .historian-drawer {
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+[data-native-android] .theater.mobile-open {
+  padding-bottom:env(safe-area-inset-bottom);
+  margin-inline:env(safe-area-inset-left) env(safe-area-inset-right);
+}
 .historian-drawer>* {min-width:0}
 .historian-controls,.historian-compose {padding:9px 14px;background:var(--surface)}
 .historian-controls {max-height:48dvh;overflow:auto;border-bottom:1px solid var(--line)}

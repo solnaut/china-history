@@ -5,6 +5,7 @@ import { readStored, storeValue } from '../../utils/display'
 import { historianAnswer, historianPrompts, type HistorianAnswer } from '../../utils/historian'
 import { playSound } from '../../utils/soundEngine'
 import { Modal } from '../common/Modal'
+import { getNativePlatform } from '../../utils/appUpdater'
 
 const key = 'historian-endpoint'
 const blank = { base: '', apiKey: '', model: '' }
@@ -91,7 +92,9 @@ export function HistorianChatDrawer({ speakerId, eraId, close, onEvent }: {
           [{ role:'user', content:item.question }, { role:'assistant', content:item.online }]),
         { role:'user', content:text },
       ]
-      const response = await fetch(endpoint(settings.base), {
+      const platform = getNativePlatform()
+      const request = platform === 'desktop' ? (await import('@tauri-apps/plugin-http')).fetch : fetch
+      const response = await request(endpoint(settings.base), {
         method: 'POST', signal: controller.signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.apiKey },
         body: JSON.stringify({ model: settings.model, messages, stream:false }),
@@ -102,7 +105,7 @@ export function HistorianChatDrawer({ speakerId, eraId, close, onEvent }: {
       if (typeof answer !== 'string' || !answer.trim()) throw new Error('接口没有返回可读回复')
       setTurns(items => items.map(item => item === turn ? { ...turn, online: answer } : item))
     } catch (error) {
-      const reason = controller.signal.aborted ? '接口等待超时' : error instanceof TypeError ? '连接失败或浏览器阻止跨域请求' : 
+      const reason = controller.signal.aborted ? '接口等待超时' : typeof error === 'string' || error instanceof TypeError ? '连接失败，请检查网络和接口地址' :
         error instanceof Error && /^请求失败/.test(error.message) ? error.message : '接口回复无法读取'
       setTurns(items => items.map(item => item === turn ? { ...turn, error: reason + '，已呈现离线考据。' } : item))
       setOnline(false)
@@ -125,7 +128,7 @@ export function HistorianChatDrawer({ speakerId, eraId, close, onEvent }: {
           <label className="exhibit-field">API Key<input required autoComplete="off" type="password" value={draft.apiKey}
             onChange={event => setDraft({ ...draft, apiKey: event.target.value })}/></label>
           <label className="exhibit-field">Model<input required value={draft.model} onChange={event => setDraft({ ...draft, model: event.target.value })}/></label>
-          <p className="exhibit-note">配置保存在此浏览器。启用实时问对后，问题、本地参考史料及近期对话将发往所填端点。</p>
+          <p className="exhibit-note">配置保存在本机。启用实时问对后，问题、本地参考史料及近期对话将发往所填端点。</p>
           <div className="exhibit-controls"><button disabled={pending} type="submit">保存并启用实时问对</button>
             <button disabled={pending || !settings.apiKey} type="button" onClick={() => setOnline(!online)}>{online ? '切回离线' : '启用已保存接口'}</button>
             <button disabled={pending} type="button" onClick={clear}>清除接口配置</button></div>

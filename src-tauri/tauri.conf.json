@@ -1,0 +1,61 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "山河纪",
+  "version": "0.1.0",
+  "identifier": "com.solnaut.chinahistory",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "山河纪",
+        "width": 1340,
+        "height": 850,
+        "resizable": true,
+        "fullscreen": false,
+        "minWidth": 360,
+        "minHeight": 540
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": true,
+    "useLocalToolsDir": true,
+    "windows": {
+      "wix": { "language": "zh-CN" },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDUxRUQ1ODcwM0FDNDQyRjQKUldUMFFzUTZjRmp0VVI3azdvdWJpTnZYdUxwZFNLWnZnSkNhdG5HSUtiTVpEZk9vY24zSjYreEwK",
+      "requireSignedVersion": true,
+      "endpoints": [
+        "https://github.com/solnaut/china-history/releases/latest/download/latest.json",
+        "https://gh-proxy.com/https://github.com/solnaut/china-history/releases/latest/download/latest-ghproxy.json",
+        "https://cors.isteed.cc/https://github.com/solnaut/china-history/releases/latest/download/latest-isteed.json"
+      ]
+    }
+  }
+}

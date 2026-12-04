@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { registerPlugin } from '@capacitor/core'
 import { dailyLife } from '../../data/dailyLife'
 import { eraById } from '../../data/eras'
 import { eventById } from '../../data/events'
@@ -6,10 +7,14 @@ import { identities } from '../../data/interactive'
 import type { Era, HistoryEvent, IdentityCard, LifeArchive } from '../../types/history'
 import { showYear } from '../../utils/display'
 import { playSound } from '../../utils/soundEngine'
+import { getNativePlatform } from '../../utils/appUpdater'
 import { eraPalette, type AtlasLinks } from '../common/Exhibition'
 import { SealStamp } from '../common/SealStamp'
 
 const milestones = ['east-move','zhangqian-first','jin-unify','tang-rise','movable-type','tonghui','ming-capital','humen','may-fourth','reform-1978']
+const androidExporter = getNativePlatform() === 'android'
+  ? registerPlugin<{ save: (options: { name: string; png: string }) => Promise<{ saved: boolean }> }>('IdentityExport')
+  : null
 type StampStyle = 'zhuwen' | 'baiwen'
 const reconstructedMeals: Record<string, string> = {
   ming: '饭食取米饭与时蔬，当作窑工日常的一种情境。',
@@ -32,9 +37,9 @@ export function IdentityDesk({ onEra, onEvent }: AtlasLinks) {
     setExporting(true)
     setStatus('')
     try {
-      await downloadCard({ identity, archive, era, event, signature, style })
-      setStatus('宣纸身份卡已生成。')
-      playSound('seal')
+      const saved = await downloadCard({ identity, archive, era, event, signature, style })
+      setStatus(saved ? '宣纸身份卡已生成。' : '已取消保存。')
+      if (saved) playSound('seal')
     } catch { setStatus('身份卡生成失败，请重试。') }
     finally { setExporting(false) }
   }
@@ -173,14 +178,20 @@ async function downloadCard({ identity, archive, era, event, signature, style }:
     text(mark,x,y,marks.length === 1 ? 36 : 25,style === 'baiwen' ? '#f9efd8' : '#963b30',true)
   }
   context.restore()
+  const name = 'shanheji-identity-' + archive.id + '.png'
+  if (androidExporter) {
+    const result = await androidExporter.save({ name, png: canvas.toDataURL('image/png').split(',')[1] })
+    return result.saved
+  }
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
     value => value ? resolve(value) : reject(new Error('PNG unavailable')), 'image/png'))
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = 'shanheji-identity-' + archive.id + '.png'
+  anchor.download = name
   document.body.appendChild(anchor)
   anchor.click()
   anchor.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 1500)
+  return true
 }

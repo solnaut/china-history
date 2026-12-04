@@ -1,5 +1,27 @@
 # 山河纪 · 中国通史交互长卷
 
+## 桌面版（Windows）与手机版（Android）下载与自动更新
+
+在 [GitHub 最新发布页](https://github.com/solnaut/china-history/releases/latest) 下载对应的安装包。
+
+- **Windows 10/11 x64** 任选 `windows-x64-setup.exe` 或 `windows-x64.msi` 安装。已有 WebView2 的电脑可离线安装，缺少 WebView2 时安装程序会联网补装。打开应用后会后台检查更新，也可以在页脚点「检查更新」。有新版时选择「立即更新并重启」。
+- **Android 8.0 或更高版本** 下载 `android.apk` 安装。发现新版后可在应用里打开下载地址，下载完按 Android 提示覆盖安装。使用同一签名进行覆盖安装可保留本地数据。
+- 地图、时间轴和本地史官问答随应用安装，可以断网使用。开启实时问对并选用自己的服务时需要联网。更新优先访问 GitHub，并提供两条备用线路，具体可用性随网络而异。
+
+### 本机打包与发布
+
+在 Windows 安装 Node.js、Rust MSVC 工具链、Visual Studio C++ Build Tools、JDK 21 和 Android SDK（含 API 37、Build-Tools 37.0.0），再运行 `npm ci`。脚本可复用 `D:\software\DevTools` 下的本机工具及缓存，也可用 `SHANHEJI_DEVTOOLS`、`JAVA_HOME`、`ANDROID_HOME`、`GRADLE_USER_HOME`、`CARGO_HOME`、`RUSTUP_HOME` 和 `TAURI_TOOLS_CACHE` 指定其他路径。
+
+```powershell
+npm run build:desktop
+npm run build:android
+npm run release:publish -- --version 0.1.1 --notes "本次更新内容"
+```
+
+构建产物和更新清单输出到 `release/apps/`。发布使用已登录的 `gh` 和 `origin/main`，从干净的 `main` 工作区运行。传入更高的版本时，脚本同步版本并递增 Android `versionCode`，构建和校验后提交并推送版本文件，再发布 Release。不传 `--version` 则发布已经推送的当前版本。已有同版本构建时，可以用 `--from-build` 复用并重新验证安装包。
+
+两套正式签名密钥须按应用长期保存。默认读取 `D:\software\DevTools\keystores\china-history\signing.local.json`，也可用 `SHANHEJI_SIGNING_CONFIG` 指定配置路径。配置包含 `android.keystore`、`android.alias`、`android.password`、`tauri.privateKey`、`tauri.publicKey` 和 `tauri.password`。可分别通过 `ANDROID_KEYSTORE`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`、`TAURI_SIGNING_PRIVATE_KEY`（或 `TAURI_SIGNING_PRIVATE_KEY_PATH`）和 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 覆盖。Tauri 公钥随源码发布，私钥、Android 密钥库和口令配置均保存在仓库外。缓存充足时可设 `SHANHEJI_GRADLE_OFFLINE=1` 离线构建 APK。
+
 ## 一键启动与便携版
 
 - 在 Windows 双击项目根目录的 `一键启动-山河纪.bat`，或直接双击 `release/山河纪/山河纪.exe`。页面会在默认浏览器中打开。系统托盘里可再次打开页面、复制地址或退出程序。
