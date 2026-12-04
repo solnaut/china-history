@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "山河纪",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "com.solnaut.chinahistory",
   "build": {
     "frontendDist": "../dist",
@@ -41,7 +41,9 @@
     "createUpdaterArtifacts": true,
     "useLocalToolsDir": true,
     "windows": {
-      "wix": { "language": "zh-CN" },
+      "wix": {
+        "language": "zh-CN"
+      },
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
       }

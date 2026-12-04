@@ -1,6 +1,6 @@
 [package]
 name = "china-history"
-version = "0.1.0"
+version = "0.1.1"
 description = "山河纪 · 中国通史交互长卷"
 repository = "https://github.com/solnaut/china-history"
 edition = "2024"
