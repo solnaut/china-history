@@ -1,0 +1,15 @@
+node_modules/
+dist/
+release/
+.vite/
+.npm-cache/
+.qa/
+*.local
+.env
+.env.*
+.gh-pages-dist/
+.portable-test-*/
+.desktop-build-*/
+*.log
+*.exe
+
