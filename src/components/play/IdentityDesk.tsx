@@ -8,10 +8,11 @@ import type { Era, HistoryEvent, IdentityCard, LifeArchive } from '../../types/h
 import { showYear } from '../../utils/display'
 import { playSound } from '../../utils/soundEngine'
 import { getNativePlatform } from '../../utils/appUpdater'
-import { eraPalette, type AtlasLinks } from '../common/Exhibition'
+import { Choices, eraPalette, type AtlasLinks } from '../common/Exhibition'
 import { SealStamp } from '../common/SealStamp'
 
 const milestones = ['east-move','zhangqian-first','jin-unify','tang-rise','movable-type','tonghui','ming-capital','humen','may-fourth','reform-1978']
+const identityEras=identities.map(item=>dailyLife.find(period=>period.id===item.lifeId)?.name??item.lifeId)
 const androidExporter = getNativePlatform() === 'android'
   ? registerPlugin<{ save: (options: { name: string; png: string }) => Promise<{ saved: boolean }> }>('IdentityExport')
   : null
@@ -47,17 +48,14 @@ export function IdentityDesk({ onEra, onEvent }: AtlasLinks) {
     <div className="exhibit-split">
       <div className="identity-controls">
         <h2>古人身份卡</h2>
-        <label className="exhibit-field">选择时代<select value={index} onChange={event => setIndex(Number(event.target.value))}>
-          {identities.map((item, i) => <option key={item.lifeId} value={i}>{dailyLife.find(archive => archive.id === item.lifeId)?.name}</option>)}
-        </select></label>
+        <Choices label="选择时代" items={identityEras} active={index} onChange={setIndex}/>
         <div className="exhibit-controls"><button onClick={() => {
           setIndex(value => (value + 1 + Math.floor(Math.random() * (identities.length - 1))) % identities.length)
           playSound('pluck')
         }}>随机穿越</button></div>
         <label className="exhibit-field">雅号 / 落款名<input value={name} onChange={event => setName(event.target.value)} maxLength={18} placeholder="山河行客"/></label>
-        <label className="exhibit-field">印章样式<select value={style} onChange={event => setStyle(event.target.value as StampStyle)}>
-          <option value="zhuwen">朱文 · 红字白底</option><option value="baiwen">白文 · 白字红底</option>
-        </select></label>
+        <Choices label="印章样式" items={['朱文 · 红字白底','白文 · 白字红底']} active={Number(style==='baiwen')}
+          onChange={next=>setStyle(next?'baiwen':'zhuwen')}/>
         <div className="exhibit-controls"><button className="primary-exhibit-action" disabled={exporting} onClick={() => void exportCard()}>
           {exporting ? '正在绘制…' : '导出宣纸身份卡 (PNG)'}</button></div>
         <p className="exhibit-note" role="status">{status}</p>
@@ -68,7 +66,7 @@ export function IdentityDesk({ onEra, onEvent }: AtlasLinks) {
           <div><dt>居所</dt><dd>{identity.home}</dd></div>
           <div><dt>拿手技艺</dt><dd>{identity.skill}</dd></div>
           <div><dt>每日衣食</dt><dd>{dailyClothesAndFood(archive)}</dd></div>
-          <div><dt>时代纪事</dt><dd><button className="text-action" onClick={() => onEvent(event.id)}>{showYear(event.year)} · {event.title} ↗</button></dd></div>
+          <div><dt>时代纪事</dt><dd><button className="text-action" onClick={() => onEvent(event.id)}>{showYear(event.year)} · {event.title}</button></dd></div>
           <div><dt>时代抉择</dt><dd>{identity.dilemma}</dd></div>
         </dl>
         <div className="identity-signature"><button className="text-action" onClick={() => onEra(era.id)}>游览{era.name}</button>
@@ -110,7 +108,7 @@ async function downloadCard({ identity, archive, era, event, signature, style }:
   context.strokeRect(33,33,width-66,height-66)
   context.fillStyle = era.color.primary
   context.fillRect(63,79,9,76)
-  const serif = '"Noto Serif SC", "Songti SC", SimSun, KaiTi, serif'
+  const serif = getComputedStyle(document.documentElement).getPropertyValue('--serif').trim()
   const ink = '#272117'
   function text(value: string, x: number, y: number, size: number, color = ink, bold = false, maxWidth = 622) {
     context.font = (bold ? '700 ' : '') + size + 'px ' + serif

@@ -3,7 +3,7 @@ import { compass } from '../../data/interactive'
 import type { CompassQuestion } from '../../types/history'
 import { readStored, showYear, storeValue } from '../../utils/display'
 import { scoreCompass, yearsBetween } from '../../utils/exhibitCalculations'
-import { Choices } from '../common/Exhibition'
+import { Choices, Meter } from '../common/Exhibition'
 
 const answers = ['中国先','域外先','同年'] as const
 type Records = { ten: number; practice: number; streak: number }
@@ -69,7 +69,8 @@ function Round({ practice, onEvent, onRecord, onRestart }: {
   }
   return <div className="compass-card">
     <div className="exhibit-toolbar"><h3>第 {index + 1} / {questions.length} 题</h3><span>答对 {score.correct} · 连胜 {score.streak}</span></div>
-    <div className="exhibit-two">
+    <Meter label="答题进度" value={index+Number(Boolean(guess))} max={questions.length}/>
+    <div className="exhibit-two compass-versus">
       {[{label:'中国', ...item.china},{label:item.world.region, ...item.world}].map(side => <div className="exhibit-annotation" key={side.label}>
         <small>{side.label}</small><h3>{side.title}</h3>{guess && <time>{showYear(side.year)}</time>}
       </div>)}
@@ -79,8 +80,8 @@ function Round({ practice, onEvent, onRecord, onRestart }: {
     {guess && <div className="diagram-readout" aria-live="polite">
       <b>{guess === item.answer ? '答对了' : '此题答案'} · {item.answer} · 相隔 {yearsBetween(item.china.year,item.world.year)} 年</b>
       <p>{item.note}</p>
-      <div className="exhibit-controls"><button onClick={() => onEvent(item.id.replace(/^compass-/, ''))}>查看中国纪事 ↗</button>
-        <button onClick={() => { setGuess(undefined); setIndex(index + 1) }}>{index + 1 === questions.length ? '查看雅号' : '下一题'}</button></div>
+      <div className="exhibit-controls"><button onClick={() => onEvent(item.id.replace(/^compass-/, ''))}>查看中国纪事</button>
+        <button className="primary-exhibit-action" onClick={() => { setGuess(undefined); setIndex(index + 1) }}>{index + 1 === questions.length ? '查看雅号' : '下一题'}</button></div>
     </div>}
   </div>
 }

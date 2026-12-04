@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, BookOpen, ChevronRight, Globe2, MapPin, X } from 'lucide-react'
+import { BookOpen, ChevronRight, Globe2, MapPin, X } from 'lucide-react'
 import { eventById } from '../../data/events'
 import { figureById, journeys } from '../../data/figures'
 import { scenarios } from '../../data/interactive'
@@ -7,6 +7,7 @@ import { diagrams } from '../../data/topics'
 import type { Era, Figure, HistoryEvent, Place, Quotation } from '../../types/history'
 import { playSound } from '../../utils/soundEngine'
 import { showSpan, showYear } from '../../utils/display'
+import { Meter } from '../common/Exhibition'
 import { SealStamp } from '../common/SealStamp'
 
 export type Detail = {kind:'event';item:HistoryEvent}|{kind:'place';item:Place}|{kind:'figure';item:Figure}
@@ -28,7 +29,7 @@ function EventScene({item,onEvent,onPlace,onFigure,onDiagram,onScenario}:Pick<Pr
   return <>
     <div className="exhibit-label"><span>{item.category}</span><time>{item.approximate?'约':''}{showYear(item.year)}</time></div>
     <h2>{item.title}</h2>
-    <button className="location-link" onClick={()=>onPlace(item.placeIds[0]??'event:'+item.id)}><MapPin size={14}/>{item.ancientPlace} · 今{item.modernPlace}<ArrowUpRight size={13}/></button>
+    <button className="location-link" onClick={()=>onPlace(item.placeIds[0]??'event:'+item.id)}><MapPin size={14}/>{item.ancientPlace} · 今{item.modernPlace}</button>
     <p className="body-copy">{item.narrative}</p>
     <Original quote={item.quote}/>
     <section className="panel-section">
@@ -44,7 +45,7 @@ function EventScene({item,onEvent,onPlace,onFigure,onDiagram,onScenario}:Pick<Pr
       </div>)}
     </section>
     <section className="panel-section"><h3><Globe2 size={15}/>中西同频</h3><p className="body-copy">{showYear(item.world.year)} · {item.world.region} · {item.world.title}</p></section>
-    {item.figureIds.length>0&&<section className="panel-section"><h3>相关人物</h3><div className="figure-links">{item.figureIds.map(id=><button key={id} onClick={()=>onFigure(id)}>{figureById[id].name}<ArrowUpRight size={12}/></button>)}</div></section>}
+    {item.figureIds.length>0&&<section className="panel-section"><h3>相关人物</h3><div className="figure-links">{item.figureIds.map(id=><button key={id} onClick={()=>onFigure(id)}>{figureById[id].name}</button>)}</div></section>}
     {diagram&&<section className="panel-section"><h3>{diagram.title}</h3><p className="body-copy">{diagram.note}</p><div className="exhibit-controls"><button onClick={()=>onDiagram(diagram.id)}>查看交互微图解</button></div></section>}
     {scenario&&<div className="exhibit-controls"><button onClick={()=>onScenario(scenario.id)}>进入当时抉择</button></div>}
   </>
@@ -108,14 +109,14 @@ export function EventTheaterPanel({era,events,related,detail,collected,close,onE
         <section className="panel-section metrics"><h3>国力四维</h3>
           {([['疆域',era.strength.territory,era.strength.territory+' / 100'],['人口',Math.min(100,Math.log10(era.strength.population+1)*31),era.strength.population+' 百万（约）'],
             ['文化',era.strength.culture,era.strength.culture+' / 100'],['科技',era.strength.technology,era.strength.technology+' / 100']] as const).map(([label,value,caption])=>
-            <div key={label} className="metric"><span>{label}</span><progress max="100" value={value} aria-label={label} aria-valuetext={caption}/><small>{caption}</small></div>)}
+            <div key={label} className="metric"><span>{label}</span><Meter label={label} value={value} description={caption}/><small>{caption}</small></div>)}
           <small>{era.strength.basis}</small>
         </section>
         <section className="panel-section"><h3>本朝事件</h3>
           {events.map(event=><button key={event.id} className="event-index" onClick={()=>onEvent(event.id)}><time>{event.approximate?'约':''}{showYear(event.year)}</time><span>{event.title}</span><ChevronRight size={14}/></button>)}
         </section>
         <section className="panel-section"><h3>都城与人物</h3><p className="body-copy">{era.capitals.map(capital=>capital.name).join(' · ')}</p>
-          <div className="figure-links">{era.figureIds.map(id=><button key={id} onClick={()=>onFigure(id)}>{figureById[id].name}<ArrowUpRight size={12}/></button>)}</div>
+          <div className="figure-links">{era.figureIds.map(id=><button key={id} onClick={()=>onFigure(id)}>{figureById[id].name}</button>)}</div>
         </section>
       </>}
     </div>

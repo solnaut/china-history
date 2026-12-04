@@ -9,7 +9,7 @@ import { rivers, yellowRivers, riverForYear } from '../../data/geography'
 import type { Coordinates, EraId, Journey } from '../../types/history'
 import { showYear } from '../../utils/display'
 import { playSound } from '../../utils/soundEngine'
-import { eraPalette, type JourneyStop } from '../common/Exhibition'
+import { Choices, eraPalette, type JourneyStop } from '../common/Exhibition'
 
 const width = 780
 const height = 440
@@ -60,11 +60,11 @@ export function journeyModernName(name: string) {
 export function JourneyMapView({ routeId, onRoute, onEra, onStop }: {
   routeId: string; onRoute: (id: string) => void; onEra: (id: EraId) => void; onStop: (id: EraId, stop: JourneyStop) => void
 }) {
-  const route = journeys.find(item => item.id === routeId) ?? journeys[0]
+  const index = Math.max(0, journeys.findIndex(item => item.id === routeId))
+  const route = journeys[index]
   return <div className="ruled-frame exhibit-sheet era-scope" style={eraPalette(eraById[route.eraId])}>
-    <label className="exhibit-field">行迹卷签<select value={route.id} onChange={event => { onRoute(event.target.value); playSound('page') }}>
-      {journeys.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-    </select></label>
+    <Choices className="scrolling-tray" label="行迹卷签" active={index} items={journeys.map(item=>item.title)}
+      colors={journeys.map(item=>eraById[item.eraId].color.secondary)} onChange={next=>onRoute(journeys[next].id)}/>
     <JourneyRoute key={route.id} route={route} onEra={onEra} onStop={onStop}/>
   </div>
 }
@@ -95,14 +95,18 @@ function JourneyRoute({ route, onEra, onStop }: { route: Journey; onEra: (id: Er
     <div className="exhibit-split">
       <div className="journey-map">
         <svg viewBox={`0 0 ${width} ${height}`} aria-label={route.title + '行迹地图'}>
-          <rect width={width} height={height} fill="var(--ocean)"/>
-          <path d={map.land} fill="var(--land)" stroke="var(--coast)" strokeWidth=".7"/>
+          <defs>
+            <radialGradient id="journey-water"><stop stopColor="var(--ocean)"/><stop offset="1" stopColor="var(--ocean-edge)"/></radialGradient>
+            <linearGradient id="journey-land" x2=".85" y2="1"><stop stopColor="var(--land-light)"/><stop offset="1" stopColor="var(--land)"/></linearGradient>
+          </defs>
+          <rect width={width} height={height} fill="url(#journey-water)"/>
+          <path d={map.land} fill="url(#journey-land)" stroke="var(--coast)" strokeWidth=".7"/>
           <path d={map.grid} fill="none" stroke="var(--grid-ink)" strokeOpacity=".25"/>
           {[yellowRivers[riverForYear(stop.year)], ...rivers].map(river =>
             <path key={river.name} d={map.line(river.coords)} fill="none" stroke="var(--river)" strokeWidth="1.6"/>)}
           <path d={map.line(coords)} fill="none" stroke="var(--era-fill)" strokeDasharray="5 6" strokeWidth="2" opacity=".65"/>
           {index > 0 && <path key={index} className="journey-ink" d={map.line(coords.slice(0, index + 1))}
-            fill="none" stroke="var(--rust)" strokeWidth="4" strokeLinecap="round"/>}
+            fill="none" stroke="var(--rust)" strokeWidth="4" strokeLinecap="round" pathLength="1"/>}
           {route.stops.map((item, i) => {
             const [x,y] = markers[i]
             const siblings = markers.flatMap(([mx,my], k) => Math.hypot(mx-x,my-y) < 22 ? [k] : [])
@@ -134,7 +138,7 @@ function JourneyRoute({ route, onEra, onStop }: { route: Journey; onEra: (id: Er
     </div>
     <div className="exhibit-controls" aria-label="行迹回放">
       <button disabled={index === 0} onClick={() => move(index - 1)}>上一站</button>
-      <button onClick={() => { if (!playing && index === last) setIndex(0); setPlaying(!playing) }}>{playing ? '暂停' : '播放行迹'}</button>
+      <button className="primary-exhibit-action" aria-pressed={playing} onClick={() => { if (!playing && index === last) setIndex(0); setPlaying(!playing) }}>{playing ? '暂停' : '播放行迹'}</button>
       <button disabled={index === last} onClick={() => move(index + 1)}>下一站</button>
     </div>
     <ol className="journey-timeline">{route.stops.map((item, i) => <li key={i}>

@@ -18,7 +18,7 @@ export function HeaderBar({mode,onMode,dark,onTheme,sound,onSound,count,onSeals,
       {modes.map(item=><button key={item} type="button" aria-current={mode===item?'page':undefined} onClick={()=>onMode(item)}>{item}</button>)}
     </nav>
     <div className="header-actions">
-      <button className="header-search" onClick={onSearch} aria-label="全卷检索" title="全卷检索（Ctrl+K 或 /）"><Search size={16}/><span>检索</span><kbd>⌘ / Ctrl K</kbd></button>
+      <button className="header-search" onClick={onSearch} aria-label="全卷检索" title="全卷检索（Ctrl+K 或 /）"><Search size={16}/><kbd>⌘K</kbd></button>
       <button className="icon-button" onClick={onTheme} aria-label={dark?'切换宣纸日览':'切换夜览墨玉'} title={dark?'宣纸日览':'夜览墨玉'}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
       <button className="icon-button" onClick={onSound} aria-label="古风声景" aria-pressed={sound} title={sound?'关闭声景':'开启声景'}>{sound?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
       <button className="icon-button" onClick={onAsk} aria-label="史官问对" title="问对"><MessagesSquare size={18}/></button>

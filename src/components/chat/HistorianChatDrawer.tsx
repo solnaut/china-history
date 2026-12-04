@@ -147,7 +147,7 @@ export function HistorianChatDrawer({ speakerId, eraId, close, onEvent }: {
         {turn.local.approximate && <p className="exhibit-note">按当前人物或朝代选取近邻条目。</p>}
         {turn.local.passages.map(item => <div className="historian-passage" key={item.title}><strong>{item.kind} · {item.title}</strong><p>{item.text}</p></div>)}
         <blockquote className="original"><p>{turn.local.quote.text}</p><cite>{turn.local.quote.source}</cite><small>{turn.local.quote.meaning}</small></blockquote>
-        <div className="exhibit-controls">{turn.local.links.map(link => <button key={link.id} onClick={() => onEvent(link.id)}>{link.title} ↗</button>)}</div>
+        <div className="exhibit-controls">{turn.local.links.map(link => <button key={link.id} onClick={() => onEvent(link.id)}>{link.title}</button>)}</div>
       </article>)}
       {pending && <p role="status">正在等待实时回复…</p>}<div ref={end}/>
     </div>

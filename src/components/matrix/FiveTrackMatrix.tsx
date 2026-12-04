@@ -14,7 +14,7 @@ export function FiveTrackMatrix({ onEra, onEvent }: AtlasLinks) {
   const [period, setPeriod] = useState(0)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const visible = period ? eras.slice(cuts[period - 1], cuts[period]) : eras
-  return <section className="ruled-frame exhibit-sheet">
+  return <section className="matrix-exhibit">
     <Choices label="时代大段" items={periods} active={period} onChange={setPeriod}/>
     <div className="five-tracks">
       <div className="matrix-columns matrix-head" aria-hidden="true">{tracks.map(track => <b key={track}>{track}</b>)}</div>
@@ -32,7 +32,7 @@ export function FiveTrackMatrix({ onEra, onEvent }: AtlasLinks) {
           </button>
           <div className="matrix-columns" id={'tracks-' + era.id}>
             <div>
-              <button className="text-action matrix-era-link" onClick={() => onEra(era.id)}>{era.name} <span aria-hidden="true">↗</span></button>
+              <button className="text-action matrix-era-link" onClick={() => onEra(era.id)}>{era.name}</button>
               <p>{showSpan(era)}</p><p>都城 · {era.capitals.map(capital => capital.name).join('、')}</p>
             </div>
             <div><h3>{tracks[1]}</h3><div className="exhibit-controls">
@@ -40,7 +40,7 @@ export function FiveTrackMatrix({ onEra, onEvent }: AtlasLinks) {
             </div></div>
             {[schools, inventions].map((nodes, i) => {
               const topics = nodes.filter(node => node.eraId === era.id)
-              return <div key={tracks[i + 2]}><h3>{tracks[i + 2]}</h3>{topics.length ? topics.map(node => <p key={node.id}><b>{node.title}</b><br/>{node.note}</p>) : <small>本卷暂无专题条目</small>}</div>
+              return <div key={tracks[i + 2]}><h3>{tracks[i + 2]}</h3>{topics.length ? topics.map(node => <p key={node.id}><b>{node.title}</b><br/>{node.note}</p>) : <small aria-label="暂无条目">—</small>}</div>
             })}
             <div><h3>{tracks[4]}</h3>{!alongside.length && <small>相邻纪年对照</small>}{world.map(item =>
               <p key={item.title}><time>{showYear(item.year)}</time> · {item.region}<br/>{item.title}</p>)}</div>

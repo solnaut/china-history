@@ -14,20 +14,29 @@ export function eraPalette(era: Era) {
     .map(([name, value]) => ['--era-' + name, value])) as CSSProperties
 }
 
-export function Exhibition({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+export function Exhibition({ title, subtitle, navigation, children }: { title: string; subtitle: string; navigation?: ReactNode; children: ReactNode }) {
   return <main id="main-content" className="museum-main second-gallery">
-    <div className="page-intro"><div><h1>{title}</h1><p className="page-subtitle">{subtitle}</p></div></div>
+    <header className="gallery-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>{navigation}</header>
     {children}
   </main>
 }
 
-export function Choices({ label, items, active, onChange }: {
+export function Choices({ label, items, active, onChange, className = '', colors, numbering }: {
   label: string; items: readonly string[]; active: number; onChange: (index: number) => void
+  className?: string; colors?: readonly string[]; numbering?: readonly string[]
 }) {
-  return <div className="exhibit-controls" role="group" aria-label={label}>
+  return <div className={('exhibit-controls choice-tray ' + className).trim()} role="group" aria-label={label}>
     {items.map((item, index) => <button key={item} aria-pressed={index === active} onClick={() => {
       onChange(index)
       if (index !== active) playSound('page')
-    }}>{item}</button>)}
+    }}>{colors && <i className="choice-dot" style={{background: colors[index]}}/>}
+      {numbering && <span className="choice-number" aria-hidden="true">{numbering[index]}</span>}{item}</button>)}
+  </div>
+}
+
+export function Meter({ value, max = 100, label, description }: { value: number; max?: number; label: string; description?: string }) {
+  return <div className="museum-meter" role="progressbar" aria-label={label}
+    aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.max(0, Math.min(max, value))} aria-valuetext={description}>
+    <span style={{width: Math.max(0, Math.min(100, value / max * 100)) + '%'}}/>
   </div>
 }

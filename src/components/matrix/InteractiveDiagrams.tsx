@@ -31,11 +31,12 @@ export function InteractiveDiagrams({ initialId, onEvent }: { initialId?: string
   const { view: View, source } = diagramExhibits[id]
   const related = events.filter(event => event.diagramId === id)
   return <section className="ruled-frame exhibit-sheet era-scope" style={eraPalette(eraById[diagramEras[id]])}>
-    <Choices label="格物微图解卷签" items={diagrams.map(diagram => diagram.title)} active={active} onChange={setActive}/>
+    <Choices className="diagram-tabs" label="格物微图解卷签" items={diagrams.map(diagram => diagram.title)}
+      numbering={['壹','贰','叁','肆','伍','陆','柒','捌']} active={active} onChange={setActive}/>
     <header className="diagram-heading"><h2>{item.title}</h2><p>{item.note}</p></header>
-    <View key={id}/>
+    <div className="diagram-stage"><View key={id}/></div>
     <footer className="diagram-source"><b>古籍考据</b><p>{source}</p>
-      <div className="exhibit-controls">{related.map(event => <button key={event.id} onClick={() => onEvent(event.id)}>{event.title} ↗</button>)}</div>
+      <div className="exhibit-controls">{related.map(event => <button key={event.id} onClick={() => onEvent(event.id)}>{event.title}</button>)}</div>
     </footer>
   </section>
 }
