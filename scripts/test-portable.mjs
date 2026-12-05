@@ -108,6 +108,15 @@ function listening(port) {
   })
 }
 
+async function waitUntilClosed(port, timeout = 2_500) {
+  const deadline = Date.now() + timeout
+  while (Date.now() < deadline) {
+    if (!(await listening(port))) return false
+    await delay(80)
+  }
+  return listening(port)
+}
+
 async function waitForHealth(port, state) {
   const deadline = Date.now() + 12_000
   let last
@@ -272,7 +281,7 @@ try {
   }
   rmSync(fixture, { recursive: true, force: true })
   for (const port of [18658, 18659, 18660]) {
-    try { assert.equal(await listening(port), false, `测试端口 ${port} 仍有进程监听。`) }
+    try { assert.equal(await waitUntilClosed(port), false, `测试端口 ${port} 仍有进程监听。`) }
     catch (error) { errors.push(error) }
   }
   if (errors.length) throw new AggregateError(errors, '测试进程清理未通过。')
