@@ -4,6 +4,7 @@ import { scaleLinear } from 'd3-scale'
 import { eras } from '../../data/eras'
 import type { Era, EraId, HistoryEvent } from '../../types/history'
 import { showYear } from '../../utils/display'
+import { playbackLabels, type TimelinePlayback } from './timelinePlayback'
 
 const views=['长河总览','断代细览','大事年表'] as const
 const W=1200
@@ -30,9 +31,10 @@ const flows=eras.map((era,i)=>{
 interface Props {
   era:Era; events:HistoryEvent[]; year:number; focused?:string; initialPeriod?:boolean
   onEra:(id:EraId)=>void; onEvent:(id:string)=>void; onYear:(year:number)=>void; step:(delta:number)=>void
-  playing:boolean; changePlaying:()=>void; speed:number; onSpeed:(speed:number)=>void
+  playback:TimelinePlayback; changePlaying:()=>void; speed:number; onSpeed:(speed:number)=>void
 }
-export function DynastyRiverTimeline({era,events,year,focused,initialPeriod,onEra,onEvent,onYear,step,playing,changePlaying,speed,onSpeed}:Props) {
+export function DynastyRiverTimeline({era,events,year,focused,initialPeriod,onEra,onEvent,onYear,step,playback,changePlaying,speed,onSpeed}:Props) {
+  const playing=playback==='playing'
   const [view,setView]=useState<(typeof views)[number]>(initialPeriod?'断代细览':'长河总览')
   const scrollRef=useRef<HTMLDivElement>(null)
   const macroRef=useRef<HTMLDivElement>(null)
@@ -67,7 +69,7 @@ export function DynastyRiverTimeline({era,events,year,focused,initialPeriod,onEr
       </div>
       <div className="play-controls">
         <button className="icon-button" onClick={()=>step(-1)} disabled={periodIndex===0} aria-label="上一时期" title="上一时期"><ChevronLeft size={17}/></button>
-        <button className="play-button" aria-pressed={playing} onClick={changePlaying}>{playing?<Pause size={14}/>:<Play size={14}/>}<span>{playing?'暂停':'播放五千年'}</span></button>
+        <button className="play-button" aria-pressed={playing} onClick={changePlaying}>{playing?<Pause size={14}/>:<Play size={14}/>}<span>{playbackLabels[playback]}</span></button>
         <button className="icon-button" onClick={()=>step(1)} disabled={periodIndex===eras.length-1} aria-label="下一时期" title="下一时期"><ChevronRight size={17}/></button>
         <div className="segmented speed-pills" role="group" aria-label="播放倍速">
           {[.5,1,2].map(value=><button key={value} aria-pressed={speed===value} onClick={()=>onSpeed(value)}>{value}×</button>)}

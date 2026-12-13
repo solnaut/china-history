@@ -1,0 +1,85 @@
+.duet-entry {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
+  min-height:46px; margin:12px 0 8px; padding:9px 12px; border-radius:10px;
+  color:var(--surface); background:var(--era-ink); font:700 17px var(--serif);
+}
+.duet-entry small {font:600 12px var(--sans)}
+.duet-entry:hover {box-shadow:0 3px 12px var(--era-glow)}
+.museum-dialog.duet-dialog {
+  width:min(800px,calc(100% - 24px)); max-height:calc(100dvh - 28px); overscroll-behavior:contain;
+  background:var(--surface); box-shadow:0 24px 90px #140f0a44;
+}
+.duet-dialog .dialog-heading {gap:10px; padding:10px 18px}
+.duet-dialog .dialog-heading h2 {font:750 clamp(19px,4vw,26px)/1.3 var(--serif); margin:0}
+.duet-dialog .dialog-heading button {min-width:40px; min-height:40px}
+.duet-body {padding:14px clamp(14px,3vw,24px) 12px}
+.duet-kicker {display:flex; justify-content:space-between; gap:8px; margin-bottom:12px; color:var(--rust); font-weight:700; font-size:13px}
+.duet-board {display:grid; grid-template-columns: 0.9fr 1.35fr; gap:14px; align-items:stretch}
+.duet-cards {display:grid; gap:10px; grid-template-rows:1fr 1fr}
+.duet-card {
+  display:grid; align-content:center; gap:8px; min-width:0; padding:14px;
+  border:1px solid var(--line-dark); border-radius:12px; text-align:left;
+  background:linear-gradient(135deg,var(--paper),var(--surface)); box-shadow:var(--surface-shadow);
+}
+.duet-card>span {display:flex; justify-content:space-between; gap:6px; align-items:center; color:var(--rust); font-weight:700}
+.duet-card small {font:600 12px var(--sans)}
+.duet-card strong {font:700 clamp(17px,2vw,21px)/1.55 var(--serif); text-wrap:balance}
+.duet-card:enabled:hover,.duet-card[aria-pressed=true] {background:var(--era-pale); border-color:var(--era-ink)}
+.duet-card[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--era-ink)}
+.duet-card:disabled {opacity:1; border-color:var(--rust); border-style:dashed}
+.duet-map {
+  position:relative; min-width:0; width:100%; aspect-ratio:480 / 316; min-height:196px;
+  border:1px solid var(--line-dark); border-radius:12px; color:var(--map-ink);
+  background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 50% 50% / 12.5% 100%,
+    linear-gradient(var(--line) 1px,transparent 1px) 50% 50% / 100% 16.667%,
+    radial-gradient(ellipse at 65% 35%,var(--land-light),var(--land));
+}
+.duet-map svg {position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; opacity:.8}
+.duet-north,.duet-legend {position:absolute; font:600 11px var(--sans)}
+.duet-north {left:12px; top:11px}
+.duet-legend {right:10px; bottom:7px; background:var(--land-light); border-radius:4px; padding:1px 5px}
+.duet-anchor {position:absolute; width:0; height:0}
+.duet-anchor::before {
+  content:""; position:absolute; width:11px; height:11px; border-radius:50%; transform:translate(-50%,-50%);
+  background:var(--rust); border:2px solid var(--mark-bg); box-shadow:0 0 0 1px var(--rust);
+}
+.duet-anchor button {
+  position:absolute; width:max-content; min-height:44px; padding:7px 11px; border-radius:9px;
+  font:750 16px var(--serif); color:var(--map-ink); background:var(--mark-bg); border:1px solid var(--coast);
+  box-shadow:0 3px 8px #21180616;
+}
+.duet-anchor[data-place="秦州"] button {transform:translate(11px,-75%)}
+.duet-anchor[data-place="同谷"] button {transform:translate(-78%,11px)}
+.duet-anchor[data-place="白帝城"] button {transform:translate(-40%,calc(-100% - 10px))}
+.duet-anchor button:hover,.duet-anchor button[data-lit=true] {color:var(--surface); background:var(--era-ink); border-color:var(--era-ink)}
+.duet-dialog .duet-message {
+  margin:12px 0 0; padding:10px 12px; background:var(--era-pale); border-left:3px solid var(--era-fill);
+  color:var(--era-ink); font-weight:600; font-size:14px; line-height:1.55;
+}
+.duet-dialog .duet-note {margin:10px 0 0; font-size:12px; line-height:1.55; color:var(--muted)}
+.duet-dialog .duet-heading {margin:0 0 8px; color:var(--era-ink); font-size:22px}
+.duet-years {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:10px 0}
+.duet-years button,.duet-footer button {
+  min-height:44px; border-radius:10px; padding:6px; background:var(--era-pale); color:var(--era-ink); font-weight:700;
+}
+.duet-years button[aria-pressed=true],.duet-footer button:last-child {background:var(--era-ink); color:var(--surface)}
+.duet-chapter {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:10px}
+.duet-chapter article {padding:14px; background:var(--paper); border-radius:12px; border:1px solid var(--line)}
+.duet-chapter h4 {font:750 19px/1.35 var(--serif); margin:0 0 8px; color:var(--era-ink)}
+.duet-chapter blockquote {font:650 17px/1.6 var(--serif); color:var(--rust); margin:0}
+.duet-chapter .text-action {min-height:44px}
+.duet-dialog .duet-aside {grid-column:1/-1; margin:0; font-size:13px; line-height:1.7}
+.duet-footer {
+  display:flex; justify-content:space-between; gap:8px; position:sticky; bottom:0; z-index:1;
+  padding:10px clamp(14px,3vw,24px); background:var(--surface); border-top:1px solid var(--line);
+}
+.duet-footer button {padding-inline:17px}
+@media(max-width:650px) {
+  .duet-board {grid-template-columns:minmax(0,1fr); gap:10px}
+  .duet-cards {grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; gap:8px}
+  .duet-card {padding:10px; gap:5px; align-content:start}
+  .duet-card strong {font-size:16px}
+  .duet-map {max-height:254px}
+  .duet-dialog .dialog-heading {padding:7px 12px}
+  .duet-years button {padding-inline:0; font-size:13px}
+}

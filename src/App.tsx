@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { AtlasScrollView } from './components/atlas/AtlasScrollView'
+import { togglePlayback, type TimelinePlayback } from './components/atlas/timelinePlayback'
 import type { Detail } from './components/atlas/EventTheaterPanel'
 import { FiguresGallery } from './components/figures/FiguresGallery'
 import { PanoramicMatrixView } from './components/matrix/PanoramicMatrixView'
@@ -37,12 +38,12 @@ export function App() {
   const [focus,setFocus]=useState<{coords:Coordinates;token:number}>()
   const [dialog,setDialog]=useState<'search'|'chat'>()
   const [speaker,setSpeaker]=useState('')
-  const [entry,setEntry]=useState<{figureId?:string;journeyId?:string;diagramId?:string;scenarioId?:string;seals?:boolean}>()
+  const [entry,setEntry]=useState<{figureId?:string;journeyId?:string;journeyStop?:number;diagramId?:string;scenarioId?:string;seals?:boolean}>()
   const [entryVersion,setEntryVersion]=useState(0)
   const [dark,setDark]=useState(()=>readStored('theme')==='dark')
   const [sound,setSound]=useState(false)
   const [collected,setCollected]=useState(readSeals)
-  const [playing,setPlaying]=useState(false)
+  const [playback,setPlayback]=useState<TimelinePlayback>('idle')
   const [speed,setSpeed]=useState(1)
   const [mobileOpen,setMobileOpen]=useState(false)
   const era=eraById[eraId]
@@ -78,7 +79,7 @@ export function App() {
   },[])
 
   function goEra(id:EraId,manual=true) {
-    if(manual) setPlaying(false)
+    if(manual) setPlayback('idle')
     if(id!==eraId) {
       setPreviousId(eraId)
       setEraId(id)
@@ -91,21 +92,21 @@ export function App() {
     setMobileOpen(false)
   }
   useEffect(()=>{
-    if(!playing) return
+    if(playback!=='playing') return
     const timeout=window.setTimeout(()=>{
-      if(position>=eraIds.length-1){setPlaying(false);return}
+      if(position>=eraIds.length-1){setPlayback('finished');return}
       goEra(eraIds[position+1],false)
     },2600/speed)
     return ()=>window.clearTimeout(timeout)
-  },[playing,position,speed])
+  },[playback,position,speed])
   function step(delta:number) {
     const next=eraIds[position+delta]
     if(next) goEra(next)
   }
   function togglePlay() {
-    if(playing){setPlaying(false);return}
-    goEra(eraIds[0],false)
-    setPlaying(true)
+    const next=togglePlayback(playback)
+    if(next.restartAt) goEra(next.restartAt,false)
+    setPlayback(next.state)
   }
   function lookAt(coords:Coordinates) {
     setFocus(current=>({coords,token:(current?.token??0)+1}))
@@ -126,7 +127,7 @@ export function App() {
       history:[{era:eraById[event.eraId].name,name:event.ancientPlace,level:'事件地点',note:event.highlight}],
     }:placeById[id]
     if(!place) return
-    setPlaying(false)
+    setPlayback('idle')
     const related=events.filter(event=>event.placeIds.includes(id))
     if(chooseEra&&related.length&&!related.some(event=>event.eraId===eraId)) {
       goEra([...related].sort((a,b)=>b.importance-a.importance||Math.abs(a.year-year)-Math.abs(b.year-year))[0].eraId)
@@ -148,6 +149,7 @@ export function App() {
   }
   function selectResult(result:SearchResult) {
     setDialog(undefined)
+    if(result.journey){changeMode('人物星图',result.journey);return}
     if(result.kind==='朝代'||(result.kind==='原典'&&eraIds.includes(result.id as EraId))){
       goEra(result.id as EraId)
       setMobileOpen(true)
@@ -179,7 +181,7 @@ export function App() {
     setEntry(target)
     setEntryVersion(value=>value+1)
     setMode(next)
-    setPlaying(false)
+    setPlayback('idle')
     setMobileOpen(false)
     playSound('page')
   }
@@ -194,13 +196,13 @@ export function App() {
         locationPin:detail?.kind==='place'&&!placeById[detail.item.id]?{coords:detail.item.coords,name:detail.item.name}:undefined,
         focus,onEvent:goEvent,onPlace:goPlace}}
       timeline={{era,events:eraEvents,year,focused:selected?.id,initialPeriod:Boolean(selected||detail?.item.id.startsWith('journey:')),onEra:goEra,onEvent:goEvent,
-        onYear:value=>{setPlaying(false);setYear(value);setDetail(undefined);setFocus(undefined)},step,playing,changePlaying:togglePlay,speed,onSpeed:setSpeed}}
+        onYear:value=>{setPlayback('idle');setYear(value);setDetail(undefined);setFocus(undefined)},step,playback,changePlaying:togglePlay,speed,onSpeed:setSpeed}}
       theater={{era,events:eraEvents,related,detail,collected:collected.has(eraId),close:()=>{setDetail(undefined);setMobileOpen(false)},
         onEvent:goEvent,onPlace:goPlace,onFigure:goFigure,mobileOpen,onAsk:openChat,
         onDiagram:id=>changeMode('五线全景',{diagramId:id}),onScenario:id=>changeMode('穿越剧场',{scenarioId:id}),
         onConstellation:id=>changeMode('人物星图',{figureId:id}),
         onJourney:id=>changeMode('人物星图',{journeyId:journeys.find(item=>item.figureIds.includes(id))?.id,figureId:id})}}/>:
-      mode==='人物星图'?<FiguresGallery key={entryVersion} {...atlasLinks} figureId={entry?.figureId} journeyId={entry?.journeyId}
+      mode==='人物星图'?<FiguresGallery key={entryVersion} {...atlasLinks} figureId={entry?.figureId} journeyId={entry?.journeyId} journeyStop={entry?.journeyStop}
         onAsk={openChat} onStop={goStop}/>:
       mode==='五线全景'?<PanoramicMatrixView key={entryVersion} {...atlasLinks} diagramId={entry?.diagramId}/>:
       mode==='烟火人间'?<DailyLifeGallery onEra={goEra} onEvent={goEvent}/>:

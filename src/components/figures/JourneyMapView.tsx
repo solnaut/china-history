@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { geoGraticule10, geoMercator, geoPath } from 'd3-geo'
 import { feature } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
@@ -7,6 +7,8 @@ import { journeys } from '../../data/journeys'
 import { eraById } from '../../data/eras'
 import { rivers, yellowRivers, riverForYear } from '../../data/geography'
 import type { Coordinates, EraId, Journey } from '../../types/history'
+import { Duet759 } from './Duet759'
+import { duetRoutes } from './duet759Model'
 import { showYear } from '../../utils/display'
 import { playSound } from '../../utils/soundEngine'
 import { Choices, eraPalette, type JourneyStop } from '../common/Exhibition'
@@ -57,21 +59,23 @@ export function journeyModernName(name: string) {
   return modernNames[name] ?? modernNames[Object.keys(modernNames).find(key => name.includes(key)) ?? ''] ?? name
 }
 
-export function JourneyMapView({ routeId, onRoute, onEra, onStop }: {
-  routeId: string; onRoute: (id: string) => void; onEra: (id: EraId) => void; onStop: (id: EraId, stop: JourneyStop) => void
+export function JourneyMapView({ routeId, initialStop = 0, onRoute, onEra, onStop }: {
+  routeId: string; initialStop?: number; onRoute: (id: string) => void; onEra: (id: EraId) => void; onStop: (id: EraId, stop: JourneyStop) => void
 }) {
   const index = Math.max(0, journeys.findIndex(item => item.id === routeId))
   const route = journeys[index]
   return <div className="ruled-frame exhibit-sheet era-scope" style={eraPalette(eraById[route.eraId])}>
     <Choices className="scrolling-tray" label="行迹卷签" active={index} items={journeys.map(item=>item.title)}
       colors={journeys.map(item=>eraById[item.eraId].color.secondary)} onChange={next=>onRoute(journeys[next].id)}/>
-    <JourneyRoute key={route.id} route={route} onEra={onEra} onStop={onStop}/>
+    <JourneyRoute key={route.id} route={route} initialStop={initialStop} onEra={onEra} onStop={onStop}/>
   </div>
 }
 
-function JourneyRoute({ route, onEra, onStop }: { route: Journey; onEra: (id: EraId) => void; onStop: (id: EraId, stop: JourneyStop) => void }) {
-  const [index, setIndex] = useState(0)
+function JourneyRoute({ route, initialStop, onEra, onStop }: { route: Journey; initialStop: number; onEra: (id: EraId) => void; onStop: (id: EraId, stop: JourneyStop) => void }) {
+  const [index, setIndex] = useState(route.stops[initialStop] ? initialStop : 0)
   const [playing, setPlaying] = useState(false)
+  const [duetOpen, setDuetOpen] = useState(false)
+  const opener = useRef<HTMLButtonElement>(null)
   const last = route.stops.length - 1
   const stop = route.stops[index]
   useEffect(() => {
@@ -127,9 +131,13 @@ function JourneyRoute({ route, onEra, onStop }: { route: Journey; onEra: (id: Er
         <p className="exhibit-note">以今地定位，虚线连接史载节点；航路与古道按展陈尺度示意。</p>
       </div>
       <article className="exhibit-annotation" aria-live="polite">
-        <small>{String(index + 1).padStart(2, '0')} / {route.stops.length} · {showYear(stop.year)}</small>
+        <small>{route.title} · 第{index + 1}站 / 共{route.stops.length}站 · {showYear(stop.year)}</small>
         <h2>{stop.name}</h2><p>今地 · {journeyModernName(stop.name)}</p><p>{stop.note}</p>
         <blockquote className="original">{stop.verse}</blockquote>
+        {duetRoutes.some(id => id === route.id) && <button className="duet-entry" type="button" ref={opener}
+          aria-haspopup="dialog" onClick={() => { setPlaying(false); setDuetOpen(true) }}>
+          <span>同看 759 年</span><small>李白与杜甫 · 展签配对</small>
+        </button>}
         <div className="exhibit-controls">
           <button onClick={() => onStop(route.eraId, stop)}>在山河总览查看此站</button>
           <button onClick={() => onEra(route.eraId)}>游览{eraById[route.eraId].name}</button>
@@ -144,5 +152,9 @@ function JourneyRoute({ route, onEra, onStop }: { route: Journey; onEra: (id: Er
     <ol className="journey-timeline">{route.stops.map((item, i) => <li key={i}>
       <button aria-current={i === index ? 'step' : undefined} onClick={() => move(i)}><time>{showYear(item.year)}</time><b>{item.name}</b></button>
     </li>)}</ol>
+    {duetOpen && <Duet759 onStop={onStop} close={() => {
+      setDuetOpen(false)
+      window.requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }))
+    }}/>}
   </>
 }
